@@ -14,7 +14,111 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      blog_posts: {
+        Row: {
+          content: string
+          created_at: string
+          id: string
+          mood: string | null
+          title: string
+        }
+        Insert: {
+          content?: string
+          created_at?: string
+          id?: string
+          mood?: string | null
+          title: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          id?: string
+          mood?: string | null
+          title?: string
+        }
+        Relationships: []
+      }
+      country_colors: {
+        Row: {
+          color: string
+          country_code: string
+          updated_at: string
+        }
+        Insert: {
+          color: string
+          country_code: string
+          updated_at?: string
+        }
+        Update: {
+          color?: string
+          country_code?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      map_meta: {
+        Row: {
+          id: number
+          title: string
+        }
+        Insert: {
+          id?: number
+          title?: string
+        }
+        Update: {
+          id?: number
+          title?: string
+        }
+        Relationships: []
+      }
+      portfolio_items: {
+        Row: {
+          created_at: string
+          description: string
+          id: string
+          tag: string | null
+          title: string
+          url: string | null
+        }
+        Insert: {
+          created_at?: string
+          description?: string
+          id?: string
+          tag?: string | null
+          title: string
+          url?: string | null
+        }
+        Update: {
+          created_at?: string
+          description?: string
+          id?: string
+          tag?: string | null
+          title?: string
+          url?: string | null
+        }
+        Relationships: []
+      }
+      todos: {
+        Row: {
+          created_at: string
+          done: boolean
+          id: string
+          text: string
+        }
+        Insert: {
+          created_at?: string
+          done?: boolean
+          id?: string
+          text: string
+        }
+        Update: {
+          created_at?: string
+          done?: boolean
+          id?: string
+          text?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
