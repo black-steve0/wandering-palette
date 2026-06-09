@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as TodoRouteImport } from './routes/todo'
 import { Route as PortfolioRouteImport } from './routes/portfolio'
 import { Route as MapRouteImport } from './routes/map'
+import { Route as LanguagesRouteImport } from './routes/languages'
 import { Route as BlogRouteImport } from './routes/blog'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ApiCallFnRouteImport } from './routes/api/call/$fn'
@@ -29,6 +30,11 @@ const PortfolioRoute = PortfolioRouteImport.update({
 const MapRoute = MapRouteImport.update({
   id: '/map',
   path: '/map',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LanguagesRoute = LanguagesRouteImport.update({
+  id: '/languages',
+  path: '/languages',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BlogRoute = BlogRouteImport.update({
@@ -50,6 +56,7 @@ const ApiCallFnRoute = ApiCallFnRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/blog': typeof BlogRoute
+  '/languages': typeof LanguagesRoute
   '/map': typeof MapRoute
   '/portfolio': typeof PortfolioRoute
   '/todo': typeof TodoRoute
@@ -58,6 +65,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/blog': typeof BlogRoute
+  '/languages': typeof LanguagesRoute
   '/map': typeof MapRoute
   '/portfolio': typeof PortfolioRoute
   '/todo': typeof TodoRoute
@@ -67,6 +75,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/blog': typeof BlogRoute
+  '/languages': typeof LanguagesRoute
   '/map': typeof MapRoute
   '/portfolio': typeof PortfolioRoute
   '/todo': typeof TodoRoute
@@ -74,13 +83,28 @@ export interface FileRoutesById {
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/blog' | '/map' | '/portfolio' | '/todo' | '/api/call/$fn'
+  fullPaths:
+    | '/'
+    | '/blog'
+    | '/languages'
+    | '/map'
+    | '/portfolio'
+    | '/todo'
+    | '/api/call/$fn'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/blog' | '/map' | '/portfolio' | '/todo' | '/api/call/$fn'
+  to:
+    | '/'
+    | '/blog'
+    | '/languages'
+    | '/map'
+    | '/portfolio'
+    | '/todo'
+    | '/api/call/$fn'
   id:
     | '__root__'
     | '/'
     | '/blog'
+    | '/languages'
     | '/map'
     | '/portfolio'
     | '/todo'
@@ -90,6 +114,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   BlogRoute: typeof BlogRoute
+  LanguagesRoute: typeof LanguagesRoute
   MapRoute: typeof MapRoute
   PortfolioRoute: typeof PortfolioRoute
   TodoRoute: typeof TodoRoute
@@ -119,6 +144,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MapRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/languages': {
+      id: '/languages'
+      path: '/languages'
+      fullPath: '/languages'
+      preLoaderRoute: typeof LanguagesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/blog': {
       id: '/blog'
       path: '/blog'
@@ -146,6 +178,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   BlogRoute: BlogRoute,
+  LanguagesRoute: LanguagesRoute,
   MapRoute: MapRoute,
   PortfolioRoute: PortfolioRoute,
   TodoRoute: TodoRoute,
@@ -154,3 +187,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}

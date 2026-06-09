@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { ComposableMap, Geographies, Geography } from "react-simple-maps";
+import { ComposableMap, Geographies, Geography, ZoomableGroup } from "react-simple-maps";
 import { SiteShell } from "@/components/SiteShell";
 import { call } from "@/lib/call";
 
@@ -37,6 +37,10 @@ function MapPage() {
   const [selectedColor, setSelectedColor] = useState<string>(PALETTE[0]);
   const [eraser, setEraser] = useState(false);
   const [hovered, setHovered] = useState<string | null>(null);
+  const [position, setPosition] = useState<{ coordinates: [number, number]; zoom: number }>({
+    coordinates: [0, 0],
+    zoom: 1,
+  });
 
   async function load() {
     const res = await call<{ colors: ColorRow[]; title: string }>("listCountryColors");
@@ -122,51 +126,76 @@ function MapPage() {
         </span>
       </div>
 
-      <div className="y2k-card p-2 overflow-hidden">
+      <div className="y2k-card p-2 overflow-hidden relative">
+        <div className="absolute top-3 right-3 z-10 flex flex-col gap-1">
+          <button
+            className="y2k-btn !px-3 !py-1 text-lg"
+            onClick={() => setPosition((p) => ({ ...p, zoom: Math.min(p.zoom * 1.5, 12) }))}
+            aria-label="zoom in"
+          >＋</button>
+          <button
+            className="y2k-btn !px-3 !py-1 text-lg"
+            onClick={() => setPosition((p) => ({ ...p, zoom: Math.max(p.zoom / 1.5, 1) }))}
+            aria-label="zoom out"
+          >－</button>
+          <button
+            className="y2k-btn-ghost y2k-btn !px-2 !py-1 text-xs"
+            onClick={() => setPosition({ coordinates: [0, 0], zoom: 1 })}
+            aria-label="reset"
+          >reset</button>
+        </div>
         <ComposableMap
           projection="geoEqualEarth"
           projectionConfig={{ scale: 160 }}
           style={{ width: "100%", height: "auto", background: "transparent" }}
         >
-          <Geographies geography={GEO_URL}>
-            {({ geographies }) =>
-              geographies.map((geo) => {
-                const code: string = String(geo.id);
-                const name: string = geo.properties?.name ?? code;
-                const fill = colors[code] ?? "rgba(130, 90, 200, 0.25)";
-                return (
-                  <Geography
-                    key={geo.rsmKey}
-                    geography={geo}
-                    onMouseEnter={() => setHovered(name)}
-                    onMouseLeave={() => setHovered(null)}
-                    onClick={() => paint(code)}
-                    style={{
-                      default: {
-                        fill,
-                        stroke: "#3ef6ff",
-                        strokeWidth: 0.4,
-                        outline: "none",
-                        cursor: "pointer",
-                      },
-                      hover: {
-                        fill: colors[code] ?? "rgba(255, 62, 200, 0.5)",
-                        stroke: "#ffffff",
-                        strokeWidth: 0.8,
-                        outline: "none",
-                      },
-                      pressed: { fill, outline: "none" },
-                    }}
-                  />
-                );
-              })
-            }
-          </Geographies>
+          <ZoomableGroup
+            center={position.coordinates}
+            zoom={position.zoom}
+            minZoom={1}
+            maxZoom={12}
+            onMoveEnd={(p) => setPosition(p as any)}
+          >
+            <Geographies geography={GEO_URL}>
+              {({ geographies }) =>
+                geographies.map((geo) => {
+                  const code: string = String(geo.id);
+                  const name: string = geo.properties?.name ?? code;
+                  const fill = colors[code] ?? "rgba(130, 90, 200, 0.25)";
+                  return (
+                    <Geography
+                      key={geo.rsmKey}
+                      geography={geo}
+                      onMouseEnter={() => setHovered(name)}
+                      onMouseLeave={() => setHovered(null)}
+                      onClick={() => paint(code)}
+                      style={{
+                        default: {
+                          fill,
+                          stroke: "#3ef6ff",
+                          strokeWidth: 0.4 / position.zoom,
+                          outline: "none",
+                          cursor: "pointer",
+                        },
+                        hover: {
+                          fill: colors[code] ?? "rgba(255, 62, 200, 0.5)",
+                          stroke: "#ffffff",
+                          strokeWidth: 0.8 / position.zoom,
+                          outline: "none",
+                        },
+                        pressed: { fill, outline: "none" },
+                      }}
+                    />
+                  );
+                })
+              }
+            </Geographies>
+          </ZoomableGroup>
         </ComposableMap>
       </div>
 
       <p className="mt-4 text-center text-xs text-[var(--color-muted-foreground)] font-[var(--font-display)]">
-        ✦ every color saves to the backend automatically ✦
+        ✦ scroll/pinch to zoom · drag to pan · click to paint ✦
       </p>
     </SiteShell>
   );
