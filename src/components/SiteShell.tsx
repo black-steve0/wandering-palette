@@ -7,6 +7,7 @@ const NAV = [
   { to: "/todo", label: "todo" },
   { to: "/portfolio", label: "stuff" },
   { to: "/map", label: "map" },
+  { to: "/languages", label: "langs" },
 ] as const;
 
 export function SiteShell({ children }: { children: ReactNode }) {

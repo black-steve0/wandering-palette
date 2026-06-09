@@ -155,6 +155,74 @@ const setMapTitle: Fn = async (body) => {
   return { ok: true };
 };
 
+// ---------- LANGUAGES ----------
+const listLanguages: Fn = async () => {
+  const { data, error } = await supabaseAdmin
+    .from("languages")
+    .select("*")
+    .order("created_at", { ascending: true });
+  if (error) throw new Error(error.message);
+  return { languages: data };
+};
+
+const createLanguage: Fn = async (body) => {
+  const name = String(body?.name ?? "").trim();
+  if (!name) throw new Error("name required");
+  const flag = body?.flag ? String(body.flag) : null;
+  const notes = String(body?.notes ?? "");
+  const { data, error } = await supabaseAdmin
+    .from("languages")
+    .insert({ name, flag, notes })
+    .select()
+    .single();
+  if (error) throw new Error(error.message);
+  return { language: data };
+};
+
+const deleteLanguage: Fn = async (body) => {
+  const id = String(body?.id ?? "");
+  if (!id) throw new Error("id required");
+  const { error } = await supabaseAdmin.from("languages").delete().eq("id", id);
+  if (error) throw new Error(error.message);
+  return { ok: true };
+};
+
+const listEntries: Fn = async (body) => {
+  const language_id = String(body?.language_id ?? "");
+  if (!language_id) throw new Error("language_id required");
+  const { data, error } = await supabaseAdmin
+    .from("language_entries")
+    .select("*")
+    .eq("language_id", language_id)
+    .order("created_at", { ascending: false });
+  if (error) throw new Error(error.message);
+  return { entries: data };
+};
+
+const createEntry: Fn = async (body) => {
+  const language_id = String(body?.language_id ?? "");
+  const content = String(body?.content ?? "").trim();
+  if (!language_id || !content) throw new Error("language_id and content required");
+  const kind = String(body?.kind ?? "word");
+  const translation = String(body?.translation ?? "");
+  const note = String(body?.note ?? "");
+  const { data, error } = await supabaseAdmin
+    .from("language_entries")
+    .insert({ language_id, kind, content, translation, note })
+    .select()
+    .single();
+  if (error) throw new Error(error.message);
+  return { entry: data };
+};
+
+const deleteEntry: Fn = async (body) => {
+  const id = String(body?.id ?? "");
+  if (!id) throw new Error("id required");
+  const { error } = await supabaseAdmin.from("language_entries").delete().eq("id", id);
+  if (error) throw new Error(error.message);
+  return { ok: true };
+};
+
 export const FUNCTIONS: Record<string, Fn> = {
   // blog
   listPosts,
@@ -174,4 +242,11 @@ export const FUNCTIONS: Record<string, Fn> = {
   setCountryColor,
   clearCountryColor,
   setMapTitle,
+  // languages
+  listLanguages,
+  createLanguage,
+  deleteLanguage,
+  listEntries,
+  createEntry,
+  deleteEntry,
 };
