@@ -56,6 +56,68 @@ export type Database = {
         }
         Relationships: []
       }
+      language_entries: {
+        Row: {
+          content: string
+          created_at: string
+          id: string
+          kind: string
+          language_id: string
+          note: string
+          translation: string
+        }
+        Insert: {
+          content: string
+          created_at?: string
+          id?: string
+          kind?: string
+          language_id: string
+          note?: string
+          translation?: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          id?: string
+          kind?: string
+          language_id?: string
+          note?: string
+          translation?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "language_entries_language_id_fkey"
+            columns: ["language_id"]
+            isOneToOne: false
+            referencedRelation: "languages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      languages: {
+        Row: {
+          created_at: string
+          flag: string | null
+          id: string
+          name: string
+          notes: string
+        }
+        Insert: {
+          created_at?: string
+          flag?: string | null
+          id?: string
+          name: string
+          notes?: string
+        }
+        Update: {
+          created_at?: string
+          flag?: string | null
+          id?: string
+          name?: string
+          notes?: string
+        }
+        Relationships: []
+      }
       map_meta: {
         Row: {
           id: number
